@@ -77,4 +77,9 @@
     if (show === 1) _open('plantas'); else _close();
   };
 
+  // GaleriaVideo(1) → abre o filme do empreendimento · GaleriaVideo(0) → fecha
+  w.GaleriaVideo = function (show) {
+    if (show === 1) _open('video'); else _close();
+  };
+
 }(window, document));

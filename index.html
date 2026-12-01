@@ -330,6 +330,11 @@
     @media (max-width: 700px) { .g-card.cob-card { grid-column: span 2; } }
     @media (max-width: 420px) { .g-card.cob-card { grid-column: span 1; } }
 
+    /* ── VÍDEO MODE ── */
+    #g-grid.video-mode { grid-template-columns: 1fr; max-width: 1280px; margin: 0 auto; padding: 16px; }
+    #g-grid.video-mode .g-card.video-card { aspect-ratio: 1600 / 698; background: #000; cursor: default; }
+    #g-grid.video-mode .video-card video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+
     /* ── PLANTAS MODE ── */
     #g-grid.plantas-mode {
       grid-template-columns: repeat(2, 1fr);
@@ -926,6 +931,12 @@ const GALLERY_CONFIG = {
         { id: 'pl-implantacao', label: 'Implantação' },
       ]
     },
+    {
+      id: 'video', label: 'Vídeo',
+      subs: [
+        { id: 'vd-filme', label: 'Filme' },
+      ]
+    },
   ],
 
   items: [
@@ -982,6 +993,10 @@ const GALLERY_CONFIG = {
       floors:[
         { label:'Implantação', note:'Implantação geral', src:'assets/web/plantas/implantacao.webp', thumb:'assets/web/miniaturas/plantas/implantacao.webp' },
     ]},
+
+    // ═══ VÍDEO › FILME ═══
+    { id:400, type:'video', category:'video', subCategory:'vd-filme', title:'Novos Ares Luar', subtitle:'Filme do empreendimento',
+      src:'assets/web/video/filme.mp4', poster:'assets/web/video/filme-poster.webp' },
   ],
 };
 
@@ -1012,7 +1027,7 @@ const elLbPrev        = $('lb-prev');
 const elLbNext        = $('lb-next');
 
 // ── modo: 'imagens' | 'apartamento' | 'plantas' | 'all' ───────────
-const MODES = ['all', 'imagens', 'apartamento', 'plantas'];
+const MODES = ['all', 'imagens', 'apartamento', 'plantas', 'video'];
 const MODE = (() => {
   try {
     const m = new URLSearchParams(window.location.search).get('mode') || 'all';
@@ -1100,12 +1115,13 @@ function renderGallery() {
   const doRender = () => {
     elGrid.innerHTML = '';
     elGrid.classList.toggle('plantas-mode', MODE === 'plantas');
+    elGrid.classList.toggle('video-mode', MODE === 'video');
     elEmpty.classList.remove('show');
     st.lbItems = items.filter(i => i.type === 'image');
     if (!items.length) { elEmpty.classList.add('show'); return; }
     items.forEach((item, i) => {
-      const card = item.type === 'cobertura-plan'
-        ? buildCobCard(item)
+      const card = item.type === 'cobertura-plan' ? buildCobCard(item)
+        : item.type === 'video' ? buildVideoCard(item)
         : buildImgCard(item);
       card.style.animationDelay = Math.min(i * 0.04, 0.5) + 's';
       elGrid.appendChild(card);
@@ -1154,6 +1170,22 @@ function buildImgCard(item) {
   card.appendChild(ov);
   card.appendChild(zoom);
   card.addEventListener('click', () => openLb(item));
+  return card;
+}
+
+function buildVideoCard(item) {
+  const card = document.createElement('div');
+  card.className = 'g-card video-card';
+  const v = document.createElement('video');
+  v.controls = true;
+  v.preload = 'metadata';
+  v.playsInline = true;
+  v.poster = item.poster || '';
+  v.src = item.src;
+  v.setAttribute('controlsList', 'nodownload');
+  v.addEventListener('loadeddata', () => card.classList.add('loaded'));
+  v.addEventListener('error', () => card.classList.add('loaded'));
+  card.appendChild(v);
   return card;
 }
 
@@ -1420,6 +1452,7 @@ function init() {
     st.sub = null;
   }
 
+  if (MODE === 'video') $('g-filters').style.display = 'none';   // um só vídeo: sem filtros
   renderMainFilters();
   renderSubFilters();
   renderGallery();

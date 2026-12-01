@@ -53,3 +53,15 @@ Fechar a galeria de plantas:
 ```js
 GaleriaPlantas(0);
 ```
+
+Abrir o vídeo (filme do empreendimento):
+
+```js
+GaleriaVideo(1);
+```
+
+Fechar o vídeo:
+
+```js
+GaleriaVideo(0);
+```
