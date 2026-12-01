@@ -1188,7 +1188,18 @@ function buildVideoCard(item) {
   // Começa tocando: tenta com som; se o navegador bloquear, toca mudo (o usuário liga no controle).
   v.autoplay = true;
   v.addEventListener('loadedmetadata', () => {
-    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+    v.muted = false;
+    v.play().catch(() => {
+      // Navegador bloqueou o som: toca mudo e liga o som no primeiro toque/clique/tecla.
+      v.muted = true;
+      v.play().catch(() => {});
+      const unmute = () => {
+        v.muted = false; v.volume = 1;
+        if (v.paused) v.play().catch(() => {});
+        ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.removeEventListener(ev, unmute, true));
+      };
+      ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, unmute, true));
+    });
   }, { once: true });
   v.addEventListener('loadeddata', () => card.classList.add('loaded'));
   v.addEventListener('error', () => card.classList.add('loaded'));
