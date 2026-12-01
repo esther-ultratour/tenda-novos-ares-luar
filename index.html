@@ -331,8 +331,10 @@
     @media (max-width: 420px) { .g-card.cob-card { grid-column: span 1; } }
 
     /* ── VÍDEO MODE ── */
-    #g-grid.video-mode { grid-template-columns: 1fr; max-width: 1280px; margin: 0 auto; padding: 16px; }
-    #g-grid.video-mode .g-card.video-card { aspect-ratio: 1600 / 698; background: #000; cursor: default; }
+    #g-scroll.video-scroll { display: flex; flex-direction: column; overflow: hidden; }
+    #g-scroll.video-scroll #g-disclaimer { display: none; }
+    #g-grid.video-mode { flex: 1; min-height: 0; grid-template-columns: 1fr; grid-template-rows: 1fr; padding: 8px; gap: 0; }
+    #g-grid.video-mode .g-card.video-card { aspect-ratio: auto; height: 100%; background: #000; cursor: default; }
     #g-grid.video-mode .video-card video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
 
     /* ── PLANTAS MODE ── */
@@ -1183,6 +1185,11 @@ function buildVideoCard(item) {
   v.poster = item.poster || '';
   v.src = item.src;
   v.setAttribute('controlsList', 'nodownload');
+  // Começa tocando: tenta com som; se o navegador bloquear, toca mudo (o usuário liga no controle).
+  v.autoplay = true;
+  v.addEventListener('loadedmetadata', () => {
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  }, { once: true });
   v.addEventListener('loadeddata', () => card.classList.add('loaded'));
   v.addEventListener('error', () => card.classList.add('loaded'));
   card.appendChild(v);
@@ -1452,7 +1459,7 @@ function init() {
     st.sub = null;
   }
 
-  if (MODE === 'video') $('g-filters').style.display = 'none';   // um só vídeo: sem filtros
+  if (MODE === 'video') { $('g-filters').style.display = 'none'; $('g-scroll').classList.add('video-scroll'); }   // um só vídeo: sem filtros
   renderMainFilters();
   renderSubFilters();
   renderGallery();

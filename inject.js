@@ -32,7 +32,7 @@
     var iframe = d.createElement('iframe');
     iframe.src = iframeSrc;
     iframe.style.cssText = 'width:100%;height:100%;border:none;display:block;background:' + BG + ';';
-    iframe.setAttribute('allow', 'fullscreen');
+    iframe.setAttribute('allow', 'fullscreen; autoplay');
 
     overlay.appendChild(iframe);
     d.body.appendChild(overlay);
